@@ -1,0 +1,46 @@
+version: "3.9"
+
+services:
+  jenkins:
+    container_name: jenkins_container
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: ci-tools:latest
+    restart: on-failure
+    user: root
+    ports:
+      - "8085:8080"
+      - "50000:50000"
+    volumes:
+      - jenkins_home:/var/jenkins_home
+      - /var/run/docker.sock:/var/run/docker.sock
+      - jenkins_m2:/root/.m2
+    networks:
+      - devops
+
+  sonarqube:
+    image: sonarqube:community
+    container_name: sonarqube
+    restart: unless-stopped
+    ports:
+      - "9000:9000"
+    environment:
+      SONAR_ES_BOOTSTRAP_CHECKS_DISABLE: "true"
+    volumes:
+      - sonar_data:/opt/sonarqube/data
+      - sonar_extensions:/opt/sonarqube/extensions
+      - sonar_logs:/opt/sonarqube/logs
+    networks:
+      - devops
+
+networks:
+  devops:
+    driver: bridge
+
+volumes:
+  jenkins_home:
+  jenkins_m2:
+  sonar_data:
+  sonar_extensions:
+  sonar_logs:
